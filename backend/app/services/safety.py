@@ -14,3 +14,14 @@ class SafetyService(BaseModuleService):
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
     ACTION_RULES = {"提交确认": "待确认", "提交安全审查": "已确认", "撤回记录": "已撤回"}
     NEGATIVE_ACTIONS = ["撤回记录"]
+
+    #: 争议复核流程允许在安全检查记录上保留的追溯字段（不改变七项契约字段）。
+    LINK_FIELDS = ["争议号", "dispute_no", "复核凭据号", "回执号", "补送类型", "证据类型"]
+
+    def _create_entry(self, values: dict) -> tuple[dict | None, list[str]]:
+        entry, missing = super()._create_entry(values)
+        if entry is not None:
+            for field in self.LINK_FIELDS:
+                if values.get(field) not in (None, ""):
+                    entry[field] = values[field]
+        return entry, missing
